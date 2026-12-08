@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "cases": 12,
+    "passed": 12,
+    "latency_ms": {
+      "mean": 31.42,
+      "p50": 30.6,
+      "p95": 37.33,
+      "n": 30
+    },
+    "target": "in-process (mock provider)"
+  },
+  "rows": [
+    {
+      "case": "Valid chat",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "latency_ms": 34.61
+    },
+    {
+      "case": "Valid generate",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "latency_ms": 32.22
+    },
+    {
+      "case": "Multi-turn chat",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "latency_ms": 30.39
+    },
+    {
+      "case": "Sensitive request refused",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "latency_ms": 32.44
+    },
+    {
+      "case": "Missing API key",
+      "expected": 401,
+      "actual": 401,
+      "pass": true,
+      "latency_ms": 2.35
+    },
+    {
+      "case": "Invalid API key",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "latency_ms": 2.47
+    },
+    {
+      "case": "Blank prompt",
+      "expected": 422,
+      "actual": 422,
+      "pass": true,
+      "latency_ms": 2.32
+    },
+    {
+      "case": "Oversized prompt",
+      "expected": 422,
+      "actual": 422,
+      "pass": true,
+      "latency_ms": 2.24
+    },
+    {
+      "case": "Temperature out of range",
+      "expected": 422,
+      "actual": 422,
+      "pass": true,
+      "latency_ms": 2.36
+    },
+    {
+      "case": "Wrong role",
+      "expected": 422,
+      "actual": 422,
+      "pass": true,
+      "latency_ms": 2.2
+    },
+    {
+      "case": "Upstream failure",
+      "expected": 502,
+      "actual": 502,
+      "pass": true,
+      "latency_ms": 32.22
+    },
+    {
+      "case": "Rate limit burst (22 req, limit 20)",
+      "expected": 429,
+      "actual": 429,
+      "pass": true,
+      "latency_ms": null
+    }
+  ]
+}

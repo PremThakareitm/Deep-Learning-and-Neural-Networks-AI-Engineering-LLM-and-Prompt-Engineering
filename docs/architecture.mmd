@@ -1,0 +1,13 @@
+flowchart LR
+  U[Browser UI / curl / client app] -->|HTTPS JSON + X-API-Key| MW[Observability middleware\nrequest-id, latency, JSON logs]
+  MW --> AUTH[API-key auth\n401 / 403]
+  AUTH --> RL[Per-client sliding-window\nrate limiter → 429]
+  RL --> VAL[Pydantic validation\nlength, ranges, roles → 422]
+  VAL --> SVC[Inference orchestrator\nversioned system prompt]
+  SVC -->|asyncio.wait_for timeout → 504| P{Provider}
+  P -->|offline| M[MockProvider\ndeterministic]
+  P -->|local, free| O[Ollama\nllama3.2:1b]
+  P -. error .-> E[502 upstream_error]
+  SVC --> RESP[InferenceResponse\noutput, usage, latency,\nLLM-generated disclaimer]
+  MW --> MET[/v1/metrics\ncounts, p50/p95/]
+  ENV[(.env\nAPI_KEYS, limits)] -.-> AUTH & RL & SVC

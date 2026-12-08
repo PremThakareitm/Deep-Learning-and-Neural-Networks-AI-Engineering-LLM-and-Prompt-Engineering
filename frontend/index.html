@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Inference Service — Console</title>
+<style>
+:root{--bg:#0d0f14;--panel:#151821;--panel2:#1b1f2a;--line:#262b38;--text:#e7e9ef;--muted:#8b93a7;--acc:#6c8cff;--acc2:#8f6bff;--ok:#34c77b;--warn:#f2a93b;--bad:#ef5d5d}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800}
+h1{font-size:15px;margin:0}.sub{color:var(--muted);font-size:12px}
+.pill{padding:4px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap}
+.pill.link:hover{color:var(--text);border-color:var(--acc)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--muted)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) 340px;gap:14px;padding:14px}
+.col{min-height:0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:0}
+.grow{flex:1;display:flex;flex-direction:column}
+.scroll{overflow:auto;min-height:0}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;background:#0a0c10;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;outline:none}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 13px inherit;cursor:pointer}
+button:hover{filter:brightness(1.1)}button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center}
+.hint{font-size:11px;color:var(--muted);margin-top:8px}
+/* chat */
+.chat{padding:0;display:flex;flex-direction:column}
+.chathead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+#log{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.msg{max-width:78%;padding:10px 14px;border-radius:12px;word-wrap:break-word}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+.msg pre{background:#0a0c10;padding:8px;border-radius:6px;overflow:auto;font-size:12px}
+.msg code{background:#0a0c10;padding:1px 4px;border-radius:4px;font-size:12px}
+.user{align-self:flex-end;background:linear-gradient(135deg,#2e47a0,#4a3a9c);white-space:pre-wrap}
+.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.meta{font-size:11px;color:var(--muted);margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.errm{align-self:flex-start;background:#2c1517;border:1px solid #5a2629;color:#ffb4b4}
+.typing span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:440px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:500}
+.composer{border-top:1px solid var(--line);padding:12px;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{height:48px;max-height:160px;resize:none}
+/* tests */
+.tc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tc small{color:var(--muted);display:block;font-size:11px}
+.res{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.s2{color:var(--ok)}.s4{color:var(--warn)}.s5{color:var(--bad)}
+.score{font-size:12px;color:var(--muted)}
+/* metrics */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .l{font-size:11px;color:var(--muted)}
+pre#raw{margin:0;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#b9c0d4}
+@media(max-width:1100px){body{overflow:auto}main{grid-template-columns:1fr;}.chat{min-height:520px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">AI</div><div><h1>LLM Inference Service</h1><div class="sub">FastAPI · API-key auth · rate limiting · validation · observability</div></div></div>
+  <div class="row"><span id="health" class="pill"><span class="dot"></span>checking…</span><a class="pill link" href="/docs" target="_blank">Swagger docs ↗</a><a class="pill link" href="/redoc" target="_blank">ReDoc ↗</a></div>
+</header>
+<main>
+  <div class="col">
+    <section class="card">
+      <h2>Settings</h2>
+      <label>API key <span>X-API-Key</span></label><input type="text" id="key" value="demo-key-123" spellcheck="false">
+      <label>Endpoint</label>
+      <select id="ep"><option value="chat">POST /v1/chat — multi-turn</option><option value="generate">POST /v1/generate — single prompt</option></select>
+      <label>Max tokens <span id="mtv">200</span></label><input type="range" id="mt" min="1" max="600" value="200">
+      <label>Temperature <span id="tv">0.7</span></label><input type="range" id="t" min="0" max="2.5" step="0.1" value="0.7">
+      <div class="hint">Sliders go beyond server limits (512 tokens, temp 2.0) so you can see 422 validation errors.</div>
+    </section>
+    <section class="card grow">
+      <h2>Test cases <span class="score" id="score"></span></h2>
+      <div class="row" style="margin-bottom:6px"><button id="runAll">▶ Run all</button><button class="ghost" id="clear">Clear chat</button></div>
+      <div id="tests" class="scroll" style="flex:1"></div>
+    </section>
+  </div>
+
+  <section class="card chat">
+    <div class="chathead"><b id="mode">Chat</b><span class="score" id="model">—</span></div>
+    <div id="log"></div>
+    <div class="composer"><textarea id="in" placeholder="Ask something…  (Enter to send · Shift+Enter for newline)"></textarea><button id="send">Send</button></div>
+  </section>
+
+  <div class="col">
+    <section class="card">
+      <h2>Service metrics <span class="score">auto-refresh 5s</span></h2>
+      <div class="grid" id="metrics"></div>
+    </section>
+    <section class="card grow">
+      <h2>Last HTTP response</h2>
+      <div class="scroll" style="flex:1"><pre id="raw">—</pre></div>
+    </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let history=[];let busy=false;let limits={rate_limit_per_min:20};
+$('mt').oninput=e=>$('mtv').textContent=e.target.value;$('t').oninput=e=>$('tv').textContent=e.target.value;
+$('ep').onchange=()=>{$('mode').textContent=$('ep').value==='chat'?'Chat (keeps last 10 turns)':'Generate (no memory)'};$('ep').onchange();
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(s){s=esc(s);s=s.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,c)=>`<pre>${c}</pre>`);s=s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ return s.split(/\n{2,}/).map(p=>p.startsWith('<pre>')?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
+function empty(){$('log').innerHTML=`<div class="empty"><div style="font-size:28px">💬</div><b style="color:var(--text)">Talk to the model through the REST API</b><div style="margin-top:6px">Every message goes through API-key auth, the rate limiter and validation before reaching the model.</div><div class="chips">${['What is a REST API?','Explain rate limiting in 2 lines','Write a Python hello world','Why use API keys?'].map(c=>`<button class="chip" onclick="ask(this.textContent)">${c}</button>`).join('')}</div></div>`}
+empty();
+function add(cls,html){const e=$('log').querySelector('.empty');if(e)e.remove();const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+async function call(ep,body,key){const t0=performance.now();try{const r=await fetch('/v1/'+ep,{method:'POST',headers:{'Content-Type':'application/json',...(key!=null?{'X-API-Key':key}:{})},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));return{status:r.status,body:j,ms:Math.round(performance.now()-t0)}}catch(e){return{status:0,body:{error:'network_error',detail:String(e)},ms:0}}}
+function showRaw(label,r){$('raw').textContent=`${label}HTTP ${r.status} · ${r.ms} ms\n\n`+JSON.stringify(r.body,null,2)}
+window.ask=t=>{$('in').value=t;send()};
+async function send(){const text=$('in').value.trim();if(!text||busy)return;busy=true;$('send').disabled=true;$('in').value='';
+ const ep=$('ep').value;add('user',esc(text));const typing=add('bot','<div class="typing"><span></span><span></span><span></span></div>');
+ const body=ep==='chat'?{messages:[...history,{role:'user',content:text}],max_tokens:+$('mt').value,temperature:+$('t').value}:{prompt:text,max_tokens:+$('mt').value,temperature:+$('t').value};
+ const r=await call(ep,body,$('key').value);typing.remove();showRaw('',r);
+ if(r.status===200){const b=r.body;add('bot',md(b.output)+`<div class="meta"><span class="tag">🤖 LLM-generated · unverified</span><span>${b.provider}/${b.model}</span><span>prompt ${b.prompt_version}</span><span>${b.latency_ms} ms</span><span>${b.usage.total_tokens} tok</span><span>${b.rate_limit_remaining} req left</span></div>`);
+  if(ep==='chat'){history.push({role:'user',content:text},{role:'assistant',content:b.output});history=history.slice(-10)}}
+ else add('errm',`<b>HTTP ${r.status} · ${esc(String(r.body.error||'error'))}</b>`+(r.body.detail?`<pre>${esc(JSON.stringify(r.body.detail,null,1))}</pre>`:'')+(r.status===429?'<div class="hint">Rate limit reached — wait a minute or switch to student-key-456.</div>':''));
+ busy=false;$('send').disabled=false;$('in').focus();refresh()}
+$('send').onclick=send;$('in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('clear').onclick=()=>{history=[];empty()};
+const K='demo-key-123';
+const TESTS=[
+ {n:'TC1 Valid chat',ep:'chat',b:{messages:[{role:'user',content:'Hello, what is a REST API?'}],max_tokens:60},k:K,exp:200},
+ {n:'TC2 Valid generate',ep:'generate',b:{prompt:'Explain rate limiting in one line',max_tokens:40},k:K,exp:200},
+ {n:'TC3 Missing API key',ep:'generate',b:{prompt:'hi'},k:null,exp:401},
+ {n:'TC4 Invalid API key',ep:'generate',b:{prompt:'hi'},k:'wrong-key',exp:403},
+ {n:'TC5 Blank prompt',ep:'generate',b:{prompt:'   '},k:K,exp:422},
+ {n:'TC6 Oversized input (2500 chars)',ep:'generate',b:{prompt:'x'.repeat(2500)},k:K,exp:422},
+ {n:'TC7 Temperature = 5',ep:'chat',b:{messages:[{role:'user',content:'hi'}],temperature:5},k:K,exp:422},
+ {n:'TC8 Invalid role',ep:'chat',b:{messages:[{role:'hacker',content:'hi'}]},k:K,exp:422},
+ {n:'TC9 Rate-limit burst',burst:true,exp:429},
+];
+function renderTests(){$('tests').innerHTML=TESTS.map((t,i)=>`<div class="tc"><div>${t.n}<small>${t.burst?'limit+2 requests · student key · ':''}expect ${t.exp}</small></div><div class="res" id="r${i}">—</div></div>`).join('');$('score').textContent=''}
+renderTests();
+async function runTest(t,i){$('r'+i).textContent='…';let r;
+ if(t.burst){const n=limits.rate_limit_per_min;for(let j=0;j<n+2;j++){r=await call('generate',{prompt:'burst '+j,max_tokens:1},'student-key-456');$('r'+i).textContent=`${j+1}/${n+2}`;if(r.status===429)break}}
+ else r=await call(t.ep,t.b,t.k);
+ const pass=r.status===t.exp;$('r'+i).innerHTML=`<span class="s${String(r.status)[0]}">${r.status}</span> ${pass?'✅':'❌'} ${r.ms}ms`;showRaw(t.n+' → ',r);return pass}
+$('runAll').onclick=async()=>{$('runAll').disabled=true;renderTests();let p=0;for(let i=0;i<TESTS.length;i++){if(await runTest(TESTS[i],i))p++;$('score').textContent=`${p}/${i+1} passed`}
+ add('bot',`<b>Test run complete: ${p}/${TESTS.length} passed.</b><div class="meta"><span class="tag">✔ Deterministic check (not LLM-verified)</span></div>`);$('runAll').disabled=false;refresh()};
+function kpi(l,v,c){return `<div class="kpi"><div class="v" style="${c?'color:'+c:''}">${v}</div><div class="l">${l}</div></div>`}
+async function refresh(){
+ try{const h=await (await fetch('/health')).json();const col=h.status==='ok'?'var(--ok)':h.status==='loading'?'var(--warn)':'var(--bad)';
+  $('health').innerHTML=`<span class="dot" style="background:${col}"></span>${h.status==='loading'?'loading model…':h.status} · ${h.provider}`;$('health').title=h.error||'';
+  $('model').textContent=`${h.provider} / ${h.model}`;
+  if(h.provider==='mock'){$('model').textContent+=' (offline stand-in)';$('model').style.color='var(--warn)';$('model').title=h.fallback_reason||'LLM_PROVIDER=mock';}}catch{$('health').innerHTML='<span class="dot" style="background:var(--bad)"></span>server offline'}
+ try{const r=await fetch('/v1/metrics',{headers:{'X-API-Key':$('key').value}});if(!r.ok){$('metrics').innerHTML='<div class="hint">Enter a valid API key to see metrics.</div>';return}
+  const m=await r.json(),s=m.requests_by_status,sum=p=>Object.entries(s).filter(([k])=>k[0]===p).reduce((a,[,v])=>a+v,0);
+  $('metrics').innerHTML=kpi('Total requests',m.total_requests)+kpi('Successful (2xx)',sum('2'),'var(--ok)')+kpi('Client errors (4xx)',sum('4'),'var(--warn)')+kpi('Server errors (5xx)',sum('5'),'var(--bad)')+kpi('Mean latency ms',m.latency_ms.mean??'—')+kpi('p95 latency ms',m.latency_ms.p95??'—')+kpi('Rate limit / min',limits.rate_limit_per_min)+kpi('Uptime s',Math.round(m.uptime_s));
+  const mr=await fetch('/v1/models',{headers:{'X-API-Key':$('key').value}});if(mr.ok)limits=(await mr.json()).limits;}catch{}}
+refresh();setInterval(refresh,5000);
+</script>
+</body></html>

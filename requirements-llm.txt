@@ -1,0 +1,4 @@
+# Local LLM (free; model downloads once ~1 GB). Needs Python 3.10-3.13.
+torch>=2.2
+transformers>=4.44
+accelerate>=0.30
