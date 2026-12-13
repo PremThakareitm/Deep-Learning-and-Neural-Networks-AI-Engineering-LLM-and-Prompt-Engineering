@@ -57,7 +57,7 @@ async def observe(request: Request, call_next):
     ms = round((time.perf_counter() - t0) * 1000, 2)
     response.headers["X-Request-ID"] = rid
     response.headers["X-Response-Time-ms"] = str(ms)
-    if request.url.path.startswith("/v1/") and request.url.path != "/v1/metrics":
+    if request.url.path.startswith("/v1/") and request.url.path not in ("/v1/metrics", "/v1/models"):
         METRICS["requests"][str(response.status_code)] += 1
         if response.status_code == 200:
             METRICS["latencies_ms"].append(ms)
