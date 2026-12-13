@@ -7,6 +7,10 @@ load_dotenv()
 class Settings:
     def __init__(self):
         self.api_keys = {k.strip() for k in os.getenv("API_KEYS", "").split(",") if k.strip()}
+        if not self.api_keys:
+            # No .env / API_KEYS set: fall back to demo keys so the app still works, and warn loudly.
+            self.api_keys = {"demo-key-123", "student-key-456"}
+            print("*** WARNING: API_KEYS not set (no .env?). Using demo keys: demo-key-123, student-key-456", flush=True)
         self.provider = os.getenv("LLM_PROVIDER", "auto").split("#")[0].strip()
         self.ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434")
         self.ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
