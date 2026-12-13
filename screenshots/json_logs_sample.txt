@@ -1,0 +1,6 @@
+{"ts": "2026-12-13T14:06:20", "request_id": "dc30b7868ed0", "method": "GET", "path": "/", "status": 200, "latency_ms": 7.47, "client": "anon***"}
+{"ts": "2026-12-13T14:06:20", "request_id": "0cbc55421154", "method": "GET", "path": "/health", "status": 200, "latency_ms": 1.2, "client": "anon***"}
+{"ts": "2026-12-13T14:06:21", "request_id": "786d4698828f", "method": "GET", "path": "/v1/metrics", "status": 200, "latency_ms": 1.16, "client": "demo***"}
+{"ts": "2026-12-13T14:06:21", "request_id": "f42726467506", "method": "GET", "path": "/v1/models", "status": 200, "latency_ms": 0.9, "client": "demo***"}
+{"ts": "2026-12-13T14:06:21", "request_id": "edfdae0d4ea9", "method": "POST", "path": "/v1/chat", "status": 200, "latency_ms": 23.65, "client": "demo***"}
+{"ts": "2026-12-13T14:06:21", "request_id": "c4cc7b058bc5", "method": "GET", "path": "/health", "status": 200, "latency_ms": 0.8, "client": "anon***"}

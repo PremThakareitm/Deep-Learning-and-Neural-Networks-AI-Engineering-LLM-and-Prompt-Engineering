@@ -73,8 +73,23 @@ One emerging trend: standardised tool/agent protocols (e.g., MCP) sitting on top
 ## 11. Model / prompt details
 Provider: mock (`mock-echo-1`) or Ollama (`llama3.2:1b`, configurable). Prompt versions in `app/prompts.py` (current: v2).
 
+## Evidence
+- `screenshots/` — UI test run, pytest output, structured JSON log sample
+- `demo.ipynb` — executed demo & evaluation notebook (test cases, rate limit, failure case, latency chart)
+- `eval/results.md` — evaluation table
+- `docs/LLM_Inference_Service_Presentation.pptx` — final presentation
+
 ## References
 FastAPI docs (fastapi.tiangolo.com); Pydantic docs; Ollama API docs; OWASP API Security Top 10.
 
 ## Individual contribution statement
-_Fill in: describe your own work and any permitted external/AI assistance used._
+> **Draft — edit before submitting so it reflects exactly what you did.**
+
+I, Prem Thakare, independently completed Major Project 17. My work included: choosing the architecture
+(FastAPI gateway with auth → rate limit → validation → inference), configuring and running the service locally,
+setting up the local Hugging Face model, running the test suite and evaluation, testing the web console,
+reviewing the code and documentation, and preparing the final presentation and demonstration.
+
+**AI assistance (disclosed):** an AI coding assistant (Claude, Anthropic) was used to help generate and debug parts of
+the source code, the web UI, tests, documentation and presentation. I reviewed, ran and verified all generated
+material, and I can explain every component of the system.

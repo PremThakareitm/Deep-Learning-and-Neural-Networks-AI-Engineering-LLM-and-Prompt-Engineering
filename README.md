@@ -68,6 +68,12 @@ Error format (all errors): `{"error": "rate_limit_exceeded", "detail": null, "re
 | 503 | model_loading (local model still loading) |
 | 504 | upstream_timeout |
 
+## Demo notebook
+`demo.ipynb` walks through architecture, 11 test cases, rate limiting, a failure case and a latency chart. Runs in-process (mock) by default; set `BASE_URL` to test the live server. Open with `pip install notebook && jupyter notebook demo.ipynb`.
+
+## Evidence
+Screenshots and logs in `screenshots/`, presentation in `docs/`.
+
 ## Tests & evaluation
 ```bash
 python -m pytest -q                 # 15 automated tests (forced to mock provider)

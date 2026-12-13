@@ -6,3 +6,5 @@ logs/
 .venv/
 venv/
 .vercel
+.DS_Store
+.github/modernize/
